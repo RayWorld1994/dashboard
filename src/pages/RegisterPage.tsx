@@ -2,7 +2,7 @@
 //
 // The registration form. Calls POST /auth/register then redirects to login.
 
-import { useState, FormEvent } from "react";
+import { useState, type FormEvent } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { apiFetch } from "../lib/api";
 

@@ -1,46 +1,58 @@
-// src/context/AuthContext.tsx
-//
-// React Context lets you share data across the entire component tree
-// without having to pass props manually through every level.
-//
-// Here we create an "AuthContext" that holds:
-//   - `token`  : the JWT string (or null when logged out)
-//   - `login`  : a function to save the token (call this after a successful login)
-//   - `logout` : a function to clear the token
-//
-// Any component in the app can read the current auth state with:
-//   const { token, login, logout } = useAuth();
-//
-// The token is persisted in localStorage so it survives page refreshes.
-
 import { createContext, useContext, useState } from "react";
+
+// ── JWT decoding ─────────────────────────────────────────────────────────────
+// JWT structure: header.payload.signature
+// The payload is base64url-encoded JSON — not secret, just not tamper-proof.
+// We decode it to read role/email without an extra /me API call.
+
+interface TokenPayload {
+  userId: number;
+  email: string;
+  role: string;
+  exp: number;
+}
+
+function decodeToken(token: string): TokenPayload | null {
+  try {
+    const payload = token.split(".")[1];
+    // atob decodes base64; replace handles base64url → base64 differences
+    const json = atob(payload.replace(/-/g, "+").replace(/_/g, "/"));
+    return JSON.parse(json) as TokenPayload;
+  } catch {
+    return null;
+  }
+}
+
+// ── Context ───────────────────────────────────────────────────────────────────
 
 interface AuthContextValue {
   token: string | null;
+  role: string | null;
+  email: string | null;
   login: (token: string) => void;
   logout: () => void;
 }
 
-// createContext creates the context object.
-// The default value here is just a fallback; in practice components will
-// always be inside <AuthProvider> so they get the real value.
 const AuthContext = createContext<AuthContextValue>({
   token: null,
+  role: null,
+  email: null,
   login: () => {},
   logout: () => {},
 });
 
-// AuthProvider wraps the whole app (see main.tsx).
-// It holds the state and passes it down via Context.
 export function AuthProvider({ children }: { children: React.ReactNode }) {
-  // On first render, try to read an existing token from localStorage.
-  // This means if the user refreshes the page, they stay logged in.
   const [token, setToken] = useState<string | null>(
     () => localStorage.getItem("token")
   );
 
+  // Decode the token on each render so role/email are always up to date.
+  const payload = token ? decodeToken(token) : null;
+  const role = payload?.role ?? null;
+  const email = payload?.email ?? null;
+
   function login(newToken: string) {
-    localStorage.setItem("token", newToken); // persist across refreshes
+    localStorage.setItem("token", newToken);
     setToken(newToken);
   }
 
@@ -50,15 +62,12 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }
 
   return (
-    <AuthContext.Provider value={{ token, login, logout }}>
+    <AuthContext.Provider value={{ token, role, email, login, logout }}>
       {children}
     </AuthContext.Provider>
   );
 }
 
-// useAuth is a custom hook — a convenient shortcut so components
-// don't have to import both useContext and AuthContext separately.
-// Usage in any component: const { token, login, logout } = useAuth();
 export function useAuth() {
   return useContext(AuthContext);
 }

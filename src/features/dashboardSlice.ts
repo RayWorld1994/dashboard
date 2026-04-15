@@ -114,8 +114,9 @@ const dashboardSlice = createSlice({
   // extraReducers handles the actions dispatched by async thunks
   extraReducers: (builder) => {
     // Helper so we don't repeat the same loading/error pattern five times
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
     function addFetchCases<T>(
-      thunk: ReturnType<typeof createAsyncThunk>,
+      thunk: any,
       onFulfilled: (state: DashboardState, payload: T) => void
     ) {
       builder

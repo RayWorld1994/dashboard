@@ -3,7 +3,7 @@
 // The login form. When submitted it calls POST /auth/login on our Express API.
 // On success it stores the JWT via AuthContext and redirects to the dashboard.
 
-import { useState, FormEvent } from "react";
+import { useState, type FormEvent } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import { apiFetch } from "../lib/api";

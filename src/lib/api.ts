@@ -16,8 +16,8 @@ function getToken(): string | null {
   return localStorage.getItem("token");
 }
 
-interface RequestOptions extends RequestInit {
-  body?: BodyInit | null | object;
+interface RequestOptions extends Omit<RequestInit, "body"> {
+  body?: BodyInit | null | Record<string, unknown> | unknown[];
 }
 
 export async function apiFetch<T = unknown>(

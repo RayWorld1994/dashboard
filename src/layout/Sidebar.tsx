@@ -22,8 +22,6 @@ export default function Sidebar() {
   const isOpen = useAppSelector((s) => s.ui.sidebarOpen);
 
   return (
-    // h-screen = full viewport height
-    // transition-all = smooth animation when width changes
     <aside
       className={`
         relative flex flex-col h-screen shrink-0
@@ -45,14 +43,13 @@ export default function Sidebar() {
         )}
       </div>
 
-      {/* Navigation links */}
+      {/* Navigation */}
       <nav className="flex-1 px-2 py-4 space-y-1 overflow-hidden">
         {navItems.map(({ to, icon: Icon, label }) => (
-          // NavLink automatically adds an "active" class when the URL matches
           <NavLink
             key={to}
             to={to}
-            end
+            end={to === "/dashboard"}
             className={({ isActive }) =>
               `flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm
                transition-colors duration-150
@@ -69,15 +66,10 @@ export default function Sidebar() {
         ))}
       </nav>
 
-      {/* Collapse / expand button at the bottom */}
+      {/* Collapse / expand button */}
       <button
         onClick={() => dispatch(toggleSidebar())}
-        className="
-          flex items-center justify-center
-          h-12 border-t border-gray-800
-          text-gray-400 hover:text-white hover:bg-gray-800
-          transition-colors
-        "
+        className="flex items-center justify-center h-12 border-t border-gray-800 text-gray-400 hover:text-white hover:bg-gray-800 transition-colors"
         title={isOpen ? "Collapse sidebar" : "Expand sidebar"}
       >
         {isOpen ? <ChevronLeft size={18} /> : <ChevronRight size={18} />}

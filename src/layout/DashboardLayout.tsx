@@ -27,8 +27,8 @@ export default function DashboardLayout() {
       {/* Right side: navbar on top, scrollable content below */}
       <div className="flex flex-col flex-1 min-w-0 overflow-hidden">
         <Navbar />
-        <main className="flex-1 overflow-y-auto p-6">
-          {/* Outlet renders whichever child page is currently active */}
+        {/* flex flex-col lets child pages that opt in (e.g. BoardPage) fill the remaining height */}
+        <main className="flex-1 overflow-y-auto p-6 flex flex-col">
           <Outlet />
         </main>
       </div>

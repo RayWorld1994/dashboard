@@ -27,9 +27,9 @@ export default function KanbanColumn({ column, tasks, onTaskClick }: KanbanColum
   const { setNodeRef, isOver } = useDroppable({ id: column.id });
 
   return (
-    <div className="flex flex-col min-w-[260px] w-[260px]">
+    <div className="flex flex-col h-full min-w-0">
       {/* Column header */}
-      <div className="flex items-center gap-2 mb-3 px-1">
+      <div className="flex items-center gap-2 mb-3 px-1 flex-shrink-0">
         <span className={`w-2.5 h-2.5 rounded-full shrink-0 ${column.color}`} />
         <span className="text-sm font-semibold text-gray-700 dark:text-gray-300">
           {column.label}
@@ -39,11 +39,11 @@ export default function KanbanColumn({ column, tasks, onTaskClick }: KanbanColum
         </span>
       </div>
 
-      {/* Drop zone */}
+      {/* Drop zone — fills remaining height, scrolls vertically when cards overflow */}
       <div
         ref={setNodeRef}
         className={`
-          flex-1 min-h-[200px] rounded-xl p-2 space-y-2
+          flex-1 min-h-0 overflow-y-auto rounded-xl p-2
           border-2 transition-colors
           ${
             isOver
@@ -57,9 +57,11 @@ export default function KanbanColumn({ column, tasks, onTaskClick }: KanbanColum
             No tasks
           </div>
         ) : (
-          tasks.map((task) => (
-            <KanbanCard key={task.id} task={task} onClick={onTaskClick} />
-          ))
+          <div className="space-y-2">
+            {tasks.map((task) => (
+              <KanbanCard key={task.id} task={task} onClick={onTaskClick} />
+            ))}
+          </div>
         )}
       </div>
     </div>

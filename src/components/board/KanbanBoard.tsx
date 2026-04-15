@@ -81,7 +81,7 @@ export default function KanbanBoard({
   );
 
   return (
-    <div className="flex flex-col gap-4 h-full">
+    <div className="flex-1 min-h-0 flex flex-col gap-4">
       {/* Filters */}
       <BoardFilters filters={filters} users={users} onChange={setFilters} />
 
@@ -92,13 +92,17 @@ export default function KanbanBoard({
         </div>
       )}
 
-      {/* Board */}
+      {/* Board — fills remaining height, scrolls horizontally */}
       <DndContext
         sensors={sensors}
         onDragStart={handleDragStart}
         onDragEnd={handleDragEnd}
       >
-        <div className="flex gap-4 overflow-x-auto pb-4">
+        {/* Grid distributes columns across full width; min 200px per column before scrolling */}
+        <div
+          className="flex-1 min-h-0 overflow-x-auto overflow-y-hidden pb-2"
+          style={{ display: "grid", gridTemplateColumns: "repeat(5, minmax(200px, 1fr))", gap: "1rem" }}
+        >
           {COLUMNS.map((col) => (
             <KanbanColumn
               key={col.id}

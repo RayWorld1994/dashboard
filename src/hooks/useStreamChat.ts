@@ -91,6 +91,21 @@ export function useStreamChat() {
             )
           );
         }
+
+        // If the stream completed but produced no text, surface a generic error.
+        if (accumulated.trim() === "") {
+          setMessages((prev) =>
+            prev.map((m) =>
+              m.id === assistantId
+                ? {
+                    ...m,
+                    content:
+                      "⚠️ No response received. The AI service may be unavailable or misconfigured.",
+                  }
+                : m
+            )
+          );
+        }
       } catch (err: unknown) {
         if ((err as Error).name === "AbortError") return; // user stopped
         const msg = err instanceof Error ? err.message : "An error occurred.";
